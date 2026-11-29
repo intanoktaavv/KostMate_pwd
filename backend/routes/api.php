@@ -2,11 +2,13 @@
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
+require_once __DIR__ . '/../controllers/LoginController.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 $authController = new AuthController($pdo);
+$loginController = new LoginController($pdo);
 
 if ($method === 'GET' && $path === '/api/health') {
 
@@ -20,6 +22,9 @@ if ($method === 'GET' && $path === '/api/health') {
 } elseif ($method === 'POST' && $path === '/api/register') {
 
     $authController->register();
+    
+}elseif ($method === 'POST' && $path === '/api/login') {
+    $loginController->login();
 
 } else {
 
