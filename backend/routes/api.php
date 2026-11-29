@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../middleware/AuthMiddleware.php';
+require_once __DIR__ . '/../middleware/RoleMiddleware.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/LoginController.php';
@@ -25,8 +27,43 @@ if ($method === 'GET' && $path === '/api/health') {
     
 }elseif ($method === 'POST' && $path === '/api/login') {
     $loginController->login();
+}elseif ($method === 'GET' && $path === '/api/profile') {
+    $user = AuthMiddleware::authenticate();
 
-} else {
+    http_response_code(200);
+    echo json_encode([
+        "status" => "success",
+        "message" => "Token valid",
+        "user" => [
+            "user_id" => $user->user_id,
+            "email" => $user->email,
+            "role" => $user->role
+        ]
+    ]);
+
+}elseif ($method === 'GET' && $path === '/api/admin-test') {
+    $user = AuthMiddleware::authenticate();
+
+    RoleMiddleware::authorize($user, ['admin']);
+
+    http_response_code(200);
+    echo json_encode([
+        "status" => "success",
+        "message" => "Akses admin berhasil"
+    ]);
+
+    }elseif ($method === 'GET' && $path === '/api/penghuni-test') {
+    $user = AuthMiddleware::authenticate();
+
+    RoleMiddleware::authorize($user, ['penghuni']);
+
+    http_response_code(200);
+    echo json_encode([
+        "status" => "success",
+        "message" => "Akses penghuni berhasil"
+    ]);
+
+}else {
 
     http_response_code(404);
 
