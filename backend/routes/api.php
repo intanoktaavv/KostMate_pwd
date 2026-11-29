@@ -1,8 +1,12 @@
 <?php
 
-$method = $_SERVER['REQUEST_METHOD'];
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../controllers/AuthController.php';
 
+$method = $_SERVER['REQUEST_METHOD'];
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+$authController = new AuthController($pdo);
 
 if ($method === 'GET' && $path === '/api/health') {
 
@@ -12,6 +16,10 @@ if ($method === 'GET' && $path === '/api/health') {
         "status" => "success",
         "message" => "KostMate API berhasil dijalankan"
     ]);
+
+} elseif ($method === 'POST' && $path === '/api/register') {
+
+    $authController->register();
 
 } else {
 
