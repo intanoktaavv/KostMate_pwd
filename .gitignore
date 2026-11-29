@@ -2,3 +2,5 @@
 .env
 **/.env
 **/vendor/
+/backend/.env
+/backend/vendor/
