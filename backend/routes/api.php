@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../controllers/PaymentController.php';
+require_once __DIR__ . '/../controllers/RentalController.php';
 require_once __DIR__ . '/../controllers/RoomController.php';
 require_once __DIR__ . '/../middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../middleware/RoleMiddleware.php';
@@ -13,6 +15,8 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $authController = new AuthController($pdo);
 $loginController = new LoginController($pdo);
 $roomController = new RoomController($pdo);
+$rentalController = new RentalController($pdo);
+$paymentController = new PaymentController($pdo);
 
 if ($method === 'GET' && $path === '/api/health') {
 
@@ -90,6 +94,71 @@ elseif ($method === 'PUT' && preg_match('/^\/api\/rooms\/(\d+)$/', $path, $match
     RoleMiddleware::authorize($user, ['admin']);
 
     $roomController->update($matches[1]);
+}
+
+// GET ALL RENTALS
+elseif ($method === 'GET' && $path === '/api/rentals') {
+    $rentalController->index();
+}
+
+// GET RENTAL BY ID
+elseif ($method === 'GET' && preg_match('/^\/api\/rentals\/(\d+)$/', $path, $matches)) {
+    $rentalController->show($matches[1]);
+}
+
+// CREATE RENTAL
+elseif ($method === 'POST' && $path === '/api/rentals') {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+
+    $rentalController->store();
+}
+
+// UPDATE RENTAL
+elseif ($method === 'PUT' && preg_match('/^\/api\/rentals\/(\d+)$/', $path, $matches)) {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+
+    $rentalController->update($matches[1]);
+}
+
+// DELETE RENTAL
+elseif ($method === 'DELETE' && preg_match('/^\/api\/rentals\/(\d+)$/', $path, $matches)) {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+
+    $rentalController->destroy($matches[1]);
+}
+
+// GET ALL PAYMENTS
+elseif ($method === 'GET' && $path === '/api/payments') {
+    $paymentController->index();
+}
+
+// GET PAYMENT BY ID
+elseif ($method === 'GET' && preg_match('/^\/api\/payments\/(\d+)$/', $path, $matches)) {
+    $paymentController->show($matches[1]);
+}
+
+// CREATE PAYMENT
+elseif ($method === 'POST' && $path === '/api/payments') {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+    $paymentController->store();
+}
+
+// UPDATE PAYMENT
+elseif ($method === 'PUT' && preg_match('/^\/api\/payments\/(\d+)$/', $path, $matches)) {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+    $paymentController->update($matches[1]);
+}
+
+// DELETE PAYMENT
+elseif ($method === 'DELETE' && preg_match('/^\/api\/payments\/(\d+)$/', $path, $matches)) {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+    $paymentController->destroy($matches[1]);
 }
 
 // DELETE ROOM
