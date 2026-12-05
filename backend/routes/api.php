@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/../controllers/ComplaintController.php';
 require_once __DIR__ . '/../controllers/PaymentController.php';
 require_once __DIR__ . '/../controllers/RentalController.php';
 require_once __DIR__ . '/../controllers/RoomController.php';
@@ -9,6 +10,7 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/LoginController.php';
 
+
 $method = $_SERVER['REQUEST_METHOD'];
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
@@ -17,7 +19,7 @@ $loginController = new LoginController($pdo);
 $roomController = new RoomController($pdo);
 $rentalController = new RentalController($pdo);
 $paymentController = new PaymentController($pdo);
-
+$complaintController = new ComplaintController($pdo);
 if ($method === 'GET' && $path === '/api/health') {
 
     http_response_code(200);
@@ -167,7 +169,47 @@ elseif ($method === 'DELETE' && preg_match('/^\/api\/rooms\/(\d+)$/', $path, $ma
     RoleMiddleware::authorize($user, ['admin']);
 
     $roomController->destroy($matches[1]);
-}else {
+}
+// GET ALL COMPLAINTS
+elseif ($method === 'GET' && $path === '/api/complaints') {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin', 'penghuni']);
+
+    $complaintController->index($user);
+}
+
+// GET COMPLAINT BY ID
+elseif ($method === 'GET' && preg_match('/^\/api\/complaints\/(\d+)$/', $path, $matches)) {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin', 'penghuni']);
+
+    $complaintController->show($matches[1], $user);
+}
+
+// CREATE COMPLAINT
+elseif ($method === 'POST' && $path === '/api/complaints') {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['penghuni']);
+
+    $complaintController->store($user);
+}
+
+// UPDATE COMPLAINT
+elseif ($method === 'PUT' && preg_match('/^\/api\/complaints\/(\d+)$/', $path, $matches)) {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+
+    $complaintController->update($matches[1], $user);
+}
+
+// DELETE COMPLAINT
+elseif ($method === 'DELETE' && preg_match('/^\/api\/complaints\/(\d+)$/', $path, $matches)) {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+
+    $complaintController->destroy($matches[1], $user);
+}
+else {
 
     http_response_code(404);
 
