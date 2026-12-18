@@ -1,13 +1,20 @@
 import { useState } from 'react'
 import './App.css'
 
+import AdminDashboard from './pages/AdminDashboard'
+import PenghuniDashboard from './pages/PenghuniDashboard'
+
+
 function App() {
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem('user')
+    return savedUser ? JSON.parse(savedUser) : null
+  })
   const handleLogin = async (e) => {
     e.preventDefault()
 
@@ -35,7 +42,7 @@ function App() {
       localStorage.setItem('token', result.token)
       localStorage.setItem('user', JSON.stringify(result.user))
 
-      alert(`Login berhasil! Selamat datang, ${result.user.nama}. Role: ${result.user.role}`)
+      setUser(result.user)
 
     } catch (err) {
       setError(err.message)
@@ -43,7 +50,17 @@ function App() {
       setLoading(false)
     }
   }
+  if (user) {
+    if (user.role === 'admin') {
+      return <AdminDashboard />
+    }
 
+    if (user.role === 'penghuni') {
+      return <PenghuniDashboard />
+    }
+
+  return <div>Role pengguna tidak dikenali.</div>
+}
   return (
     <main className="login-page">
       <section className="visual-section">
