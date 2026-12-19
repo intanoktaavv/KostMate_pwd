@@ -49,6 +49,31 @@ class Rental
         return $stmt->fetch();
     }
 
+    // Mengambil penyewaan berdasarkan ID penghuni
+    public function getByUserId($userId)
+    {
+        $sql = "SELECT
+                    rentals.*,
+                    users.nama AS nama_penghuni,
+                    rooms.nomor_kamar,
+                    rooms.nama_kamar,
+                    rooms.harga_sewa,
+                    rooms.fasilitas
+                FROM rentals
+                LEFT JOIN users ON rentals.user_id = users.id
+                LEFT JOIN rooms ON rentals.room_id = rooms.id
+                WHERE rentals.user_id = :user_id
+                ORDER BY rentals.id DESC";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':user_id' => $userId
+        ]);
+
+        return $stmt->fetchAll();
+    }
+
     // Mengambil daftar penghuni untuk dropdown
     public function getPenghuni()
     {

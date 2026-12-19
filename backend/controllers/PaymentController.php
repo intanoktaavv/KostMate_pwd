@@ -27,6 +27,26 @@ class PaymentController
         }
     }
 
+    public function getMyPayments($user)
+    {
+        try {
+            http_response_code(200);
+
+            echo json_encode([
+                "status" => "success",
+                "data" => $this->payment->getByUserId($user->user_id)
+            ]);
+
+        } catch (Throwable $e) {
+            http_response_code(500);
+
+            echo json_encode([
+                "status" => "error",
+                "message" => "Gagal mengambil riwayat pembayaran"
+            ]);
+        }
+    }
+
     public function show($id)
     {
         $data = $this->payment->getById($id);

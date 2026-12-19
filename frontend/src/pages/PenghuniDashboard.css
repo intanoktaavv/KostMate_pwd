@@ -1,0 +1,295 @@
+* {
+  box-sizing: border-box;
+}
+
+.penghuni-dashboard {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f8f7;
+  color: #243b37;
+  font-family: Arial, sans-serif;
+}
+
+/* SIDEBAR */
+.penghuni-sidebar {
+  width: 250px;
+  background: #173f38;
+  color: white;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.penghuni-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 55px;
+}
+
+.penghuni-logo {
+  width: 40px;
+  height: 40px;
+  background: #d8eee5;
+  color: #173f38;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.penghuni-brand h2 {
+  font-size: 22px;
+  margin: 0;
+}
+
+.penghuni-sidebar-label {
+  font-size: 11px;
+  color: #a8c5bd;
+  letter-spacing: 1.5px;
+  margin-bottom: 18px;
+}
+
+.penghuni-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.penghuni-menu a {
+  text-decoration: none;
+  color: #d5e6e0;
+  padding: 13px 15px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.penghuni-menu a:hover,
+.penghuni-menu a.active {
+  background: #d8eee5;
+  color: #173f38;
+}
+
+.penghuni-logout {
+  margin-top: auto;
+  border: none;
+  background: #28584e;
+  color: white;
+  padding: 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.penghuni-logout:hover {
+  background: #397466;
+}
+
+/* MAIN CONTENT */
+.penghuni-main {
+  flex: 1;
+  min-width: 0;
+  padding: 35px 45px;
+}
+
+.penghuni-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.penghuni-header h1 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.penghuni-header p {
+  color: #81938e;
+  margin: 0;
+  font-size: 14px;
+}
+
+.penghuni-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.penghuni-avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: #d8eee5;
+  color: #173f38;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.penghuni-profile strong,
+.penghuni-profile span {
+  display: block;
+}
+
+.penghuni-profile span {
+  color: #81938e;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* CONTENT */
+.penghuni-content {
+  max-width: 1300px;
+}
+
+.penghuni-section {
+  margin-bottom: 35px;
+}
+
+.penghuni-section h2 {
+  font-size: 20px;
+  margin-bottom: 18px;
+}
+
+/* STAT CARD */
+.penghuni-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 35px;
+}
+
+.penghuni-stat-card {
+  background: white;
+  padding: 24px;
+  border-radius: 14px;
+  border: 1px solid #e9efec;
+  box-shadow: 0 4px 15px rgba(23, 63, 56, 0.03);
+}
+
+.penghuni-stat-card span {
+  color: #81938e;
+  font-size: 13px;
+}
+
+.penghuni-stat-card h2 {
+  font-size: 23px;
+  color: #173f38;
+  margin: 15px 0 8px;
+}
+
+/* TABLE */
+.penghuni-table-container {
+  background: white;
+  border-radius: 14px;
+  overflow-x: auto;
+  border: 1px solid #e9efec;
+}
+
+.penghuni-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.penghuni-table thead {
+  background: #edf5f1;
+}
+
+.penghuni-table th,
+.penghuni-table td {
+  text-align: left;
+  padding: 17px 20px;
+  font-size: 13px;
+  border-bottom: 1px solid #edf1ef;
+}
+
+.penghuni-table th {
+  color: #46645b;
+}
+
+.penghuni-table td {
+  color: #52655e;
+}
+
+.penghuni-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* STATUS */
+.penghuni-status {
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  background: #e3f5e9;
+  color: #27834b;
+}
+
+.penghuni-empty {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #e9efec;
+  color: #81938e;
+  font-size: 14px;
+}
+
+.penghuni-loading,
+.penghuni-error {
+  padding: 50px;
+  text-align: center;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1000px) {
+  .penghuni-main {
+    padding: 25px;
+  }
+
+  .penghuni-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .penghuni-dashboard {
+    flex-direction: column;
+  }
+
+  .penghuni-sidebar {
+    width: 100%;
+    padding: 20px;
+  }
+
+  .penghuni-brand {
+    margin-bottom: 25px;
+  }
+
+  .penghuni-menu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .penghuni-logout {
+    margin-top: 25px;
+  }
+
+  .penghuni-header {
+    align-items: flex-start;
+    gap: 20px;
+    flex-direction: column;
+  }
+
+  .penghuni-stats {
+    grid-template-columns: 1fr;
+  }
+}

@@ -18,6 +18,28 @@ class Payment
         return $stmt->fetchAll();
     }
 
+    public function getByUserId($userId)
+    {
+        $sql = "SELECT
+                    payments.*,
+                    rentals.user_id,
+                    rooms.nomor_kamar,
+                    rooms.nama_kamar
+                FROM payments
+                INNER JOIN rentals ON payments.rental_id = rentals.id
+                LEFT JOIN rooms ON rentals.room_id = rooms.id
+                WHERE rentals.user_id = :user_id
+                ORDER BY payments.id DESC";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':user_id' => $userId
+        ]);
+
+        return $stmt->fetchAll();
+    }
+
     public function getById($id)
     {
         $sql = "SELECT * FROM payments WHERE id = :id";

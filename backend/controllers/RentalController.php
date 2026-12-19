@@ -44,6 +44,17 @@ class RentalController
         ]);
     }
 
+    // GET PENYEWAAN MILIK PENGHUNI YANG LOGIN
+    public function getMyRentals($user)
+    {
+        http_response_code(200);
+
+        echo json_encode([
+            "status" => "success",
+            "data" => $this->rental->getByUserId($user->user_id)
+        ]);
+    }
+
     // GET RENTAL BY ID
     public function show($id)
     {

@@ -119,6 +119,14 @@ elseif ($method === 'GET' && $path === '/api/rentals') {
     $rentalController->index();
 }
 
+// GET PENYEWAAN MILIK PENGHUNI YANG LOGIN
+elseif ($method === 'GET' && $path === '/api/my-rentals') {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['penghuni']);
+
+    $rentalController->getMyRentals($user);
+}
+
 // GET RENTAL BY ID
 elseif ($method === 'GET' && preg_match('/^\/api\/rentals\/(\d+)$/', $path, $matches)) {
     $rentalController->show($matches[1]);
@@ -151,6 +159,13 @@ elseif ($method === 'DELETE' && preg_match('/^\/api\/rentals\/(\d+)$/', $path, $
 // GET ALL PAYMENTS
 elseif ($method === 'GET' && $path === '/api/payments') {
     $paymentController->index();
+}
+
+elseif ($method === 'GET' && $path === '/api/my-payments') {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['penghuni']);
+
+    $paymentController->getMyPayments($user);
 }
 
 // GET PAYMENT BY ID
