@@ -431,3 +431,12 @@ tbody tr:hover {
   background: #e9efec;
   color: #344b45;
 }
+
+.room-thumbnail {
+  width: 110px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+  border: 1px solid #e0e8e4;
+}

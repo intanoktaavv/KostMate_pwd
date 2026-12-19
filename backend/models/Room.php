@@ -39,13 +39,19 @@ class Room
 
         $stmt = $this->db->prepare($sql);
 
-        return $stmt->execute([
+        $success = $stmt->execute([
             ':nomor_kamar' => $data['nomor_kamar'],
             ':nama_kamar' => $data['nama_kamar'],
             ':harga_sewa' => $data['harga_sewa'],
             ':fasilitas' => $data['fasilitas'],
             ':status' => $data['status']
         ]);
+
+        if ($success) {
+            return $this->db->lastInsertId();
+        }
+
+return false;
     }
 
     // Mengupdate kamar

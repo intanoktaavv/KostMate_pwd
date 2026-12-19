@@ -90,6 +90,14 @@ elseif ($method === 'POST' && $path === '/api/rooms') {
     $roomController->store();
 }
 
+// UPLOAD FOTO KAMAR
+elseif ($method === 'POST' && preg_match('/^\/api\/rooms\/(\d+)\/photo$/', $path, $matches)) {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+
+    $roomController->uploadPhoto($matches[1]);
+}
+
 // UPDATE ROOM
 elseif ($method === 'PUT' && preg_match('/^\/api\/rooms\/(\d+)$/', $path, $matches)) {
     $user = AuthMiddleware::authenticate();

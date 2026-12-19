@@ -75,12 +75,40 @@ function AdminDashboard() {
   const handleEditRoom = (room) => {
     setEditingRoom(room)
     setShowRoomForm(true)
-}
+  }
+
+  const handleUploadRoomPhoto = async (roomId, photo) => {
+    if (!photo) return
+
+    const token = localStorage.getItem('token')
+
+    const formData = new FormData()
+    formData.append('foto', photo)
+
+    const response = await fetch(
+      `http://localhost:8000/api/rooms/${roomId}/photo`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      }
+    )
+
+    const result = await response.json()
+
+    if (!response.ok) {
+      throw new Error(result.message || 'Gagal mengunggah foto kamar')
+    }
+  }
 
   const handleAddRoom = async (e) => {
     e.preventDefault()
 
     const form = e.target
+
+    const photo = form.foto.files[0]
 
     const roomData = {
       nomor_kamar: form.nomor_kamar.value,
@@ -121,6 +149,27 @@ function AdminDashboard() {
 
       if (!response.ok) {
         throw new Error(result.message || 'Gagal menyimpan data kamar')
+      }
+
+      // Upload foto kamar jika admin memilih foto
+      if (photo) {
+        const roomId = isEditing
+          ? editingRoom.id
+          : result.data.id
+
+        await handleUploadRoomPhoto(roomId, photo)
+      }
+
+      if (photo) {
+        const roomId = isEditing
+          ? editingRoom.id
+          : result.data?.id
+
+        if (!roomId) {
+          throw new Error('ID kamar tidak ditemukan untuk upload foto')
+        }
+
+        await handleUploadRoomPhoto(roomId, photo)
       }
 
       alert(
@@ -524,6 +573,15 @@ const handleDeletePayment = async (id) => {
                     </div>
 
                     <div className="form-group">
+                      <label>Foto Kamar (JPG/JPEG, maksimal 5 MB)</label>
+                      <input
+                        type="file"
+                        name="foto"
+                        accept=".jpg,.jpeg,image/jpeg"
+                      />
+                    </div>
+
+                    <div className="form-group">
                         <label>Status Kamar</label>
                         <select
                             name="status"
@@ -559,6 +617,7 @@ const handleDeletePayment = async (id) => {
                 <thead>
                   <tr>
                     <th>No.</th>
+                    <th>Foto Kamar</th>
                     <th>Nomor Kamar</th>
                     <th>Nama Kamar</th>
                     <th>Harga Sewa</th>
@@ -573,6 +632,18 @@ const handleDeletePayment = async (id) => {
                     rooms.map((room, index) => (
                       <tr key={room.id}>
                         <td>{index + 1}</td>
+
+                        <td>
+                          <img
+                            src={`http://localhost:8000/uploads/rooms/room_${room.id}.jpg`}
+                            alt={room.nama_kamar}
+                            className="room-thumbnail"
+                            onError={(e) => {
+                              e.target.src = 'https://placehold.co/100x75?text=No+Image'
+                            }}
+                          />
+                        </td>
+
                         <td>{room.nomor_kamar}</td>
                         <td>{room.nama_kamar}</td>
                         <td>{formatRupiah(room.harga_sewa)}</td>
