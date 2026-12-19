@@ -5,6 +5,12 @@ function AdminDashboard() {
   const [rooms, setRooms] = useState([])
   const [rentals, setRentals] = useState([])
   const [payments, setPayments] = useState([])
+  const [showPaymentForm, setShowPaymentForm] = useState(false)
+  const [editingPayment, setEditingPayment] = useState(null)
+  const [penghuni, setPenghuni] = useState([])
+  const [kamarTersedia, setKamarTersedia] = useState([])
+  const [showRentalForm, setShowRentalForm] = useState(false)
+  const [editingRental, setEditingRental] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showRoomForm, setShowRoomForm] = useState(false)
@@ -20,24 +26,41 @@ function AdminDashboard() {
           Authorization: `Bearer ${token}`,
         }
 
-        const [roomResponse, rentalResponse, paymentResponse] =
-          await Promise.all([
-            fetch('http://localhost:8000/api/rooms', { headers }),
-            fetch('http://localhost:8000/api/rentals', { headers }),
-            fetch('http://localhost:8000/api/payments', { headers }),
-          ])
+        const [
+          roomResponse,
+          rentalResponse,
+          paymentResponse,
+          penghuniResponse,
+          kamarTersediaResponse,
+        ] = await Promise.all([
+          fetch('http://localhost:8000/api/rooms', { headers }),
+          fetch('http://localhost:8000/api/rentals', { headers }),
+          fetch('http://localhost:8000/api/payments', { headers }),
+          fetch('http://localhost:8000/api/penghuni', { headers }),
+          fetch('http://localhost:8000/api/kamar-tersedia', { headers }),
+        ])
 
-        if (!roomResponse.ok || !rentalResponse.ok || !paymentResponse.ok) {
+        if (
+          !roomResponse.ok ||
+          !rentalResponse.ok ||
+          !paymentResponse.ok ||
+          !penghuniResponse.ok ||
+          !kamarTersediaResponse.ok
+        ) {
           throw new Error('Gagal mengambil data dashboard')
         }
 
         const roomData = await roomResponse.json()
         const rentalData = await rentalResponse.json()
         const paymentData = await paymentResponse.json()
+        const penghuniData = await penghuniResponse.json()
+        const kamarTersediaData = await kamarTersediaResponse.json()
 
         setRooms(roomData.data || [])
         setRentals(rentalData.data || [])
         setPayments(paymentData.data || [])
+        setPenghuni(penghuniData.data || [])
+        setKamarTersedia(kamarTersediaData.data || [])
 
       } catch (err) {
         setError(err.message)
@@ -55,44 +78,287 @@ function AdminDashboard() {
 }
 
   const handleAddRoom = async (e) => {
-  e.preventDefault()
+    e.preventDefault()
 
-  const form = e.target
+    const form = e.target
 
-  const newRoom = {
-    nomor_kamar: form.nomor_kamar.value,
-    nama_kamar: form.nama_kamar.value,
-    harga_sewa: Number(form.harga_sewa.value),
-    fasilitas: form.fasilitas.value,
-    status: form.status.value,
+    const roomData = {
+      nomor_kamar: form.nomor_kamar.value,
+      nama_kamar: form.nama_kamar.value,
+      harga_sewa: Number(form.harga_sewa.value),
+      fasilitas: form.fasilitas.value,
+      status: form.status.value,
+    }
+
+    try {
+      const token = localStorage.getItem('token')
+
+      const isEditing = editingRoom !== null
+
+      const response = await fetch(
+        isEditing
+          ? `http://localhost:8000/api/rooms/${editingRoom.id}`
+          : 'http://localhost:8000/api/rooms',
+        {
+          method: isEditing ? 'PUT' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(roomData),
+        }
+      )
+
+      const responseText = await response.text()
+
+      let result
+
+      try {
+        result = JSON.parse(responseText)
+      } catch {
+        throw new Error('Terjadi kesalahan pada respons backend PHP.')
+      }
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Gagal menyimpan data kamar')
+      }
+
+      alert(
+        isEditing
+          ? 'Data kamar berhasil diperbarui!'
+          : 'Kamar berhasil ditambahkan!'
+      )
+
+      setShowRoomForm(false)
+      setEditingRoom(null)
+
+      window.location.reload()
+
+    } catch (err) {
+      alert(err.message)
+    }
   }
+
+  const handleDeleteRoom = async (id) => {
+    const confirmDelete = window.confirm(
+      'Apakah kamu yakin ingin menghapus kamar ini?'
+    )
+
+    if (!confirmDelete) return
+
+    try {
+      const token = localStorage.getItem('token')
+
+      const response = await fetch(
+        `http://localhost:8000/api/rooms/${id}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Gagal menghapus kamar')
+      }
+
+      alert('Kamar berhasil dihapus!')
+
+      window.location.reload()
+
+    } catch (err) {
+      alert(err.message)
+    }
+  }
+
+  const handleEditRental = (rental) => {
+    setEditingRental(rental)
+    setShowRentalForm(true)
+  }
+
+  const handleSaveRental = async (e) => {
+    e.preventDefault()
+
+    const form = e.target
+
+    const rentalData = {
+      user_id: Number(form.user_id.value),
+      room_id: Number(form.room_id.value),
+      tanggal_mulai: form.tanggal_mulai.value,
+      tanggal_selesai: form.tanggal_selesai.value || null,
+      status: form.status.value,
+    }
+
+    try {
+      const token = localStorage.getItem('token')
+      const isEditing = editingRental !== null
+
+      const response = await fetch(
+        isEditing
+          ? `http://localhost:8000/api/rentals/${editingRental.id}`
+          : 'http://localhost:8000/api/rentals',
+        {
+          method: isEditing ? 'PUT' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(rentalData),
+        }
+      )
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Gagal menyimpan penyewaan')
+      }
+
+      alert(
+        isEditing
+          ? 'Data penyewaan berhasil diperbarui!'
+          : 'Penyewaan berhasil ditambahkan!'
+      )
+
+      setShowRentalForm(false)
+      setEditingRental(null)
+
+      window.location.reload()
+
+    } catch (err) {
+      alert(err.message)
+    }
+  }
+
+  const handleDeleteRental = async (id) => {
+    const confirmDelete = window.confirm(
+      'Apakah kamu yakin ingin menghapus data penyewaan ini?'
+    )
+
+    if (!confirmDelete) return
+
+    try {
+      const token = localStorage.getItem('token')
+
+      const response = await fetch(
+        `http://localhost:8000/api/rentals/${id}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Gagal menghapus penyewaan')
+      }
+
+      alert('Data penyewaan berhasil dihapus!')
+
+      window.location.reload()
+
+    } catch (err) {
+      alert(err.message)
+    }
+  }
+
+  const handleSavePayment = async (e) => {
+    e.preventDefault()
+
+    const form = e.target
+
+    const paymentData = {
+      rental_id: Number(form.rental_id.value),
+      tanggal_pembayaran: form.tanggal_pembayaran.value,
+      jumlah: Number(form.jumlah.value),
+      metode_pembayaran: form.metode_pembayaran.value,
+      bukti_pembayaran: form.bukti_pembayaran.value || null,
+      status: form.status.value,
+    }
+
+    try {
+      const token = localStorage.getItem('token')
+      const isEditing = editingPayment !== null
+
+      const response = await fetch(
+        isEditing
+          ? `http://localhost:8000/api/payments/${editingPayment.id}`
+          : 'http://localhost:8000/api/payments',
+        {
+          method: isEditing ? 'PUT' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(paymentData),
+        }
+      )
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Gagal menyimpan pembayaran')
+      }
+
+      alert(
+        isEditing
+          ? 'Pembayaran berhasil diperbarui!'
+          : 'Pembayaran berhasil ditambahkan!'
+      )
+
+      setShowPaymentForm(false)
+      setEditingPayment(null)
+
+      window.location.reload()
+    } catch (err) {
+      alert(err.message)
+    }
+  }
+
+const handleEditPayment = (payment) => {
+  setEditingPayment(payment)
+  setShowPaymentForm(true)
+}
+
+const handleDeletePayment = async (id) => {
+  const confirmDelete = window.confirm(
+    'Apakah kamu yakin ingin menghapus pembayaran ini?'
+  )
+
+  if (!confirmDelete) return
 
   try {
     const token = localStorage.getItem('token')
 
-    const response = await fetch('http://localhost:8000/api/rooms', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(newRoom),
-    })
+    const response = await fetch(
+      `http://localhost:8000/api/payments/${id}`,
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
 
     const result = await response.json()
 
     if (!response.ok) {
-      throw new Error(result.message || 'Gagal menambahkan kamar')
+      throw new Error(result.message || 'Gagal menghapus pembayaran')
     }
 
-    setShowRoomForm(false)
-    alert('Kamar berhasil ditambahkan!')
+    alert('Pembayaran berhasil dihapus!')
 
     window.location.reload()
-    } catch (err) {
-        alert(err.message)
-    }
-    }
+  } catch (err) {
+    alert(err.message)
+  }
+}
+
   const handleLogout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
@@ -324,9 +590,13 @@ function AdminDashboard() {
                                 Edit
                             </button>
 
-                            <button className="delete-button">
-                                Hapus
+                            <button
+                              className="delete-button"
+                              onClick={() => handleDeleteRoom(room.id)}
+                            >
+                              Hapus
                             </button>
+
                             </td>
                       </tr>
                     ))
@@ -340,26 +610,367 @@ function AdminDashboard() {
             </div>
           </section>
 
-          <div className="stats-grid secondary-stats" id="payments">
-            <div className="stat-card">
-              <span>Total Transaksi</span>
-              <h2>{payments.length}</h2>
-              <p>Seluruh pembayaran</p>
+          <section id="rentals" className="data-section">
+
+            <div className="room-section-header">
+              <div className="section-heading">
+                <h2>Manajemen Penyewaan</h2>
+                <p>Kelola data penyewaan kamar KostMate</p>
+              </div>
+
+              <button
+                className="add-room-button"
+                onClick={() => {
+                  setEditingRental(null)
+                  setShowRentalForm(true)
+                }}
+              >
+                + Tambah Penyewaan
+              </button>
             </div>
 
-            <div className="stat-card">
-              <span>Total Nilai Pembayaran</span>
-              <h2>
-                {formatRupiah(
-                  payments.reduce(
-                    (total, payment) => total + Number(payment.jumlah || 0),
-                    0
-                  )
-                )}
-              </h2>
-              <p>Akumulasi nominal pembayaran</p>
+            {showRentalForm && (
+              <div className="room-form-container">
+                <h3>
+                  {editingRental ? 'Edit Data Penyewaan' : 'Tambah Penyewaan Baru'}
+                </h3>
+
+                <form onSubmit={handleSaveRental}>
+
+                  <div className="form-group">
+                    <label>Nama Penghuni</label>
+                    <select
+                      name="user_id"
+                      defaultValue={editingRental?.user_id || ''}
+                      required
+                    >
+                      <option value="">Pilih Penghuni</option>
+                      {penghuni.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.nama}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Nomor Kamar</label>
+                    <select
+                      name="room_id"
+                      defaultValue={editingRental?.room_id || ''}
+                      required
+                    >
+                      <option value="">Pilih Kamar</option>
+                      {[
+                        ...kamarTersedia,
+                        ...(editingRental &&
+                        !kamarTersedia.some(
+                          (room) => Number(room.id) === Number(editingRental.room_id)
+                        )
+                          ? [{
+                              id: editingRental.room_id,
+                              nomor_kamar: editingRental.nomor_kamar,
+                              nama_kamar: editingRental.nama_kamar,
+                            }]
+                          : []),
+                      ]
+                        .map((room) => (
+                          <option key={room.id} value={room.id}>
+                            {room.nomor_kamar} - {room.nama_kamar}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Tanggal Mulai</label>
+                    <input
+                      type="date"
+                      name="tanggal_mulai"
+                      defaultValue={editingRental?.tanggal_mulai || ''}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Tanggal Selesai</label>
+                    <input
+                      type="date"
+                      name="tanggal_selesai"
+                      defaultValue={editingRental?.tanggal_selesai || ''}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Status Penyewaan</label>
+                    <select
+                      name="status"
+                      defaultValue={editingRental?.status || 'menunggu'}
+                      required
+                    >
+                      <option value="menunggu">Menunggu</option>
+                      <option value="aktif">Aktif</option>
+                      <option value="selesai">Selesai</option>
+                      <option value="ditolak">Ditolak</option>
+                    </select>
+                  </div>
+
+                  <div className="form-actions">
+                    <button type="submit">
+                      {editingRental ? 'Simpan Perubahan' : 'Simpan Penyewaan'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowRentalForm(false)
+                        setEditingRental(null)
+                      }}
+                    >
+                      Batal
+                    </button>
+                  </div>
+
+                </form>
+              </div>
+            )}
+        
+            <div className="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No.</th>
+                    <th>Nama Penghuni</th>
+                    <th>Nomor Kamar</th>
+                    <th>Tanggal Mulai</th>
+                    <th>Tanggal Selesai</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {rentals.length > 0 ? (
+                    rentals.map((rental, index) => (
+                      <tr key={rental.id}>
+                        <td>{index + 1}</td>
+                        <td>{rental.nama_penghuni}</td>
+                        <td>{rental.nomor_kamar}</td>
+                        <td>{rental.tanggal_mulai}</td>
+                        <td>{rental.tanggal_selesai || '-'}</td>
+
+                        <td>
+                          <span className={`room-status ${rental.status}`}>
+                            {rental.status}
+                          </span>
+                        </td>
+
+                        <td>
+                          <button
+                            className="edit-button"
+                            onClick={() => handleEditRental(rental)}
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            className="delete-button"
+                            onClick={() => handleDeleteRental(rental.id)}
+                          >
+                            Hapus
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="7">Belum ada data penyewaan.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+</div>
+          </section>
+
+          <section id="payments" className="data-section">
+
+            <div className="room-section-header">
+              <div className="section-heading">
+                <h2>Manajemen Pembayaran</h2>
+                <p>Kelola transaksi pembayaran penghuni KostMate</p>
+              </div>
+
+              <button
+                className="add-room-button"
+                onClick={() => {
+                  setEditingPayment(null)
+                  setShowPaymentForm(true)
+                }}
+              >
+                + Tambah Pembayaran
+              </button>
             </div>
-          </div>
+
+            {showPaymentForm && (
+              <div className="room-form-container">
+                <h3>
+                  {editingPayment ? 'Edit Pembayaran' : 'Tambah Pembayaran Baru'}
+                </h3>
+
+                <form onSubmit={handleSavePayment}>
+
+                  <div className="form-group">
+                    <label>ID Penyewaan</label>
+                    <select
+                      name="rental_id"
+                      defaultValue={editingPayment?.rental_id || ''}
+                      required
+                    >
+                      <option value="">Pilih Penyewaan</option>
+                      {rentals.map((rental) => (
+                        <option key={rental.id} value={rental.id}>
+                          ID {rental.id} - {rental.nama_penghuni} ({rental.nomor_kamar})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Tanggal Pembayaran</label>
+                    <input
+                      type="date"
+                      name="tanggal_pembayaran"
+                      defaultValue={editingPayment?.tanggal_pembayaran || ''}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Jumlah Pembayaran</label>
+                    <input
+                      type="number"
+                      name="jumlah"
+                      defaultValue={editingPayment?.jumlah || ''}
+                      placeholder="Contoh: 500000"
+                      min="1"
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Metode Pembayaran</label>
+                    <select
+                      name="metode_pembayaran"
+                      defaultValue={editingPayment?.metode_pembayaran || ''}
+                      required
+                    >
+                      <option value="">Pilih Metode</option>
+                      <option value="transfer">Transfer</option>
+                      <option value="tunai">Tunai</option>
+                      <option value="e-wallet">E-Wallet</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Bukti Pembayaran</label>
+                    <input
+                      type="text"
+                      name="bukti_pembayaran"
+                      defaultValue={editingPayment?.bukti_pembayaran || ''}
+                      placeholder="Masukkan nama atau URL bukti pembayaran"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Status Pembayaran</label>
+                    <select
+                      name="status"
+                      defaultValue={editingPayment?.status || 'menunggu'}
+                      required
+                    >
+                      <option value="menunggu">Menunggu</option>
+                      <option value="berhasil">Berhasil</option>
+                      <option value="ditolak">Ditolak</option>
+                    </select>
+                  </div>
+
+                  <div className="form-actions">
+                    <button type="submit">
+                      {editingPayment ? 'Simpan Perubahan' : 'Simpan Pembayaran'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPaymentForm(false)
+                        setEditingPayment(null)
+                      }}
+                    >
+                      Batal
+                    </button>
+                  </div>
+
+                </form>
+              </div>
+            )}
+
+            <div className="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No.</th>
+                    <th>ID Penyewaan</th>
+                    <th>Tanggal</th>
+                    <th>Jumlah</th>
+                    <th>Metode</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {payments.length > 0 ? (
+                    payments.map((payment, index) => (
+                      <tr key={payment.id}>
+                        <td>{index + 1}</td>
+                        <td>{payment.rental_id}</td>
+                        <td>{payment.tanggal_pembayaran}</td>
+                        <td>{formatRupiah(payment.jumlah)}</td>
+                        <td>{payment.metode_pembayaran}</td>
+
+                        <td>
+                          <span className={`room-status ${payment.status}`}>
+                            {payment.status}
+                          </span>
+                        </td>
+
+                        <td>
+                          <button
+                            className="edit-button"
+                            onClick={() => handleEditPayment(payment)}
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            className="delete-button"
+                            onClick={() => handleDeletePayment(payment.id)}
+                          >
+                            Hapus
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="7">Belum ada data pembayaran.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+          </section>
 
         </section>
       </main>

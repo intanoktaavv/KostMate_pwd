@@ -98,6 +98,22 @@ elseif ($method === 'PUT' && preg_match('/^\/api\/rooms\/(\d+)$/', $path, $match
     $roomController->update($matches[1]);
 }
 
+// GET DAFTAR PENGHUNI UNTUK DROPDOWN
+elseif ($method === 'GET' && $path === '/api/penghuni') {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+
+    $rentalController->getPenghuni();
+}
+
+// GET DAFTAR KAMAR TERSEDIA UNTUK DROPDOWN
+elseif ($method === 'GET' && $path === '/api/kamar-tersedia') {
+    $user = AuthMiddleware::authenticate();
+    RoleMiddleware::authorize($user, ['admin']);
+
+    $rentalController->getKamarTersedia();
+}
+
 // GET ALL RENTALS
 elseif ($method === 'GET' && $path === '/api/rentals') {
     $rentalController->index();
