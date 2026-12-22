@@ -293,3 +293,203 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* HEADER KATALOG */
+.penghuni-catalog-header {
+  margin-bottom: 25px;
+}
+
+.penghuni-catalog-header h2 {
+  font-size: 24px;
+  color: #173f38;
+  margin-bottom: 8px;
+}
+
+.penghuni-catalog-header p {
+  color: #81938e;
+  font-size: 14px;
+}
+
+/* GRID KATALOG KAMAR */
+.penghuni-room-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* KARTU KAMAR */
+.penghuni-room-card {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1px solid #e9efec;
+  box-shadow: 0 4px 15px rgba(23, 63, 56, 0.05);
+  transition: transform 0.2s ease;
+}
+
+.penghuni-room-card:hover {
+  transform: translateY(-5px);
+}
+
+.penghuni-room-card > img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+}
+
+.penghuni-room-info {
+  padding: 20px;
+}
+
+.penghuni-room-status {
+  display: inline-block;
+  background: #e3f5e9;
+  color: #27834b;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.penghuni-room-info h3 {
+  color: #173f38;
+  font-size: 19px;
+  margin: 15px 0 7px;
+}
+
+.penghuni-room-number {
+  color: #81938e;
+  font-size: 13px;
+}
+
+.penghuni-room-info h4 {
+  color: #173f38;
+  font-size: 20px;
+  margin: 17px 0;
+}
+
+.penghuni-room-info h4 small,
+.penghuni-detail-info h3 small {
+  font-size: 12px;
+  font-weight: normal;
+  color: #81938e;
+}
+
+.penghuni-room-facility {
+  color: #64766f;
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 42px;
+}
+
+.penghuni-room-info button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 9px;
+  background: #173f38;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.penghuni-room-info button:hover {
+  background: #28584e;
+}
+
+/* DETAIL KAMAR */
+.penghuni-back-button {
+  background: none;
+  border: none;
+  color: #173f38;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.penghuni-detail-card {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 30px;
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid #e9efec;
+}
+
+.penghuni-detail-card > img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.penghuni-detail-info {
+  padding: 10px;
+}
+
+.penghuni-detail-info h2 {
+  color: #173f38;
+  font-size: 26px;
+  margin: 18px 0 10px;
+}
+
+.penghuni-detail-info h3 {
+  color: #173f38;
+  font-size: 23px;
+  margin: 20px 0;
+}
+
+.penghuni-detail-info h4 {
+  color: #173f38;
+  margin: 20px 0 8px;
+}
+
+.penghuni-detail-info p {
+  color: #64766f;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.penghuni-contact-info {
+  background: #edf5f1;
+  padding: 18px;
+  border-radius: 12px;
+  margin-top: 25px;
+}
+
+.penghuni-contact-info a {
+  display: inline-block;
+  background: #173f38;
+  color: white;
+  text-decoration: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* RESPONSIVE KATALOG */
+@media (max-width: 1100px) {
+  .penghuni-room-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .penghuni-room-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .penghuni-detail-card {
+    grid-template-columns: 1fr;
+  }
+
+  .penghuni-detail-card > img {
+    height: 250px;
+  }
+}

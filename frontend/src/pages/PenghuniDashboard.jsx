@@ -5,10 +5,13 @@ function PenghuniDashboard() {
   const user = JSON.parse(localStorage.getItem('user'));
   const token = localStorage.getItem('token');
 
+  const [rooms, setRooms] = useState([]);
   const [rentals, setRentals] = useState([]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [activePage, setActivePage] = useState('kamar');
+  const [selectedRoom, setSelectedRoom] = useState(null);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -18,18 +21,27 @@ function PenghuniDashboard() {
           'Content-Type': 'application/json',
         };
 
-        const [rentalResponse, paymentResponse] = await Promise.all([
+        const [roomResponse, rentalResponse, paymentResponse] = await Promise.all([
+          fetch('http://localhost:8000/api/rooms'),
           fetch('http://localhost:8000/api/my-rentals', { headers }),
           fetch('http://localhost:8000/api/my-payments', { headers }),
         ]);
 
+        const roomResult = await roomResponse.json();
         const rentalResult = await rentalResponse.json();
         const paymentResult = await paymentResponse.json();
 
-        if (!rentalResponse.ok || !paymentResponse.ok) {
-          throw new Error('Gagal mengambil data dashboard.');
-        }
+      console.log('Rooms:', roomResponse.status);
+      console.log('My Rentals:', rentalResponse.status);
+      console.log('My Payments:', paymentResponse.status);
 
+      if (!roomResponse.ok || !rentalResponse.ok || !paymentResponse.ok) {
+        throw new Error(
+          `Gagal mengambil data. Rooms: ${roomResponse.status}, Rentals: ${rentalResponse.status}, Payments: ${paymentResponse.status}`
+        );
+      }
+
+        setRooms(roomResult.data || []);
         setRentals(rentalResult.data || []);
         setPayments(paymentResult.data || []);
       } catch (err) {
@@ -65,12 +77,41 @@ function PenghuniDashboard() {
         <p className="penghuni-sidebar-label">MENU PENGHUNI</p>
 
         <nav className="penghuni-menu">
-          <a href="#beranda" className="active">Dashboard</a>
-          <a href="#sewa">Data Sewa Saya</a>
-          <a href="#pembayaran">Riwayat Pembayaran</a>
-          <a href="#pengaduan">Pengaduan</a>
-        </nav>
+          <a
+            href="#kamar"
+            className={activePage === 'kamar' ? 'active' : ''}
+            onClick={() => {
+              setActivePage('kamar');
+              setSelectedRoom(null);
+            }}
+          >
+            Cari Kamar
+          </a>
 
+          <a
+            href="#sewa"
+            className={activePage === 'sewa' ? 'active' : ''}
+            onClick={() => setActivePage('sewa')}
+          >
+            Data Sewa Saya
+          </a>
+
+          <a
+            href="#pembayaran"
+            className={activePage === 'pembayaran' ? 'active' : ''}
+            onClick={() => setActivePage('pembayaran')}
+          >
+            Riwayat Pembayaran
+          </a>
+
+          <a
+            href="#pengaduan"
+            className={activePage === 'pengaduan' ? 'active' : ''}
+            onClick={() => setActivePage('pengaduan')}
+          >
+            Pengaduan
+          </a>
+        </nav>
         <button className="penghuni-logout" onClick={handleLogout}>
           Logout
         </button>
@@ -99,6 +140,124 @@ function PenghuniDashboard() {
         </header>
 
         <div className="penghuni-content">
+          {activePage === 'kamar' && (
+            <section className="penghuni-section" id="kamar">
+              <div className="penghuni-catalog-header">
+                <h2>Temukan Kamar Impianmu</h2>
+                <p>
+                  Pilih kamar yang sesuai dengan kebutuhan dan kenyamananmu.
+                </p>
+              </div>
+
+              <div className="penghuni-room-grid">
+                {rooms.filter((room) => room.status === 'tersedia').length === 0 ? (
+                  <div className="penghuni-empty">
+                    Belum ada kamar yang tersedia.
+                  </div>
+                ) : (
+                  rooms
+                    .filter((room) => room.status === 'tersedia')
+                    .map((room) => (
+                      <div className="penghuni-room-card" key={room.id}>
+                        <img
+                          src={`http://localhost:8000/uploads/rooms/room_${room.id}.jpg`}
+                          alt={room.nama_kamar}
+                          onError={(e) => {
+                            e.target.src = 'https://placehold.co/400x250?text=Foto+Kamar';
+                          }}
+                        />
+
+                        <div className="penghuni-room-info">
+                          <span className="penghuni-room-status">
+                            Tersedia
+                          </span>
+
+                          <h3>{room.nama_kamar}</h3>
+
+                          <p className="penghuni-room-number">
+                            Nomor Kamar: {room.nomor_kamar}
+                          </p>
+
+                          <h4>
+                            Rp {Number(room.harga_sewa).toLocaleString('id-ID')}
+                            <small> / bulan</small>
+                          </h4>
+
+                          <p className="penghuni-room-facility">
+                            {room.fasilitas}
+                          </p>
+
+                          <button
+                            onClick={() => {
+                              setSelectedRoom(room);
+                              setActivePage('detail');
+                            }}
+                          >
+                            Lihat Detail
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                )}
+              </div>
+            </section>
+          )}
+
+          {activePage === 'detail' && selectedRoom && (
+            <section className="penghuni-section">
+              <button
+                className="penghuni-back-button"
+                onClick={() => {
+                  setActivePage('kamar');
+                  setSelectedRoom(null);
+                }}
+              >
+                ← Kembali ke Cari Kamar
+              </button>
+
+              <div className="penghuni-detail-card">
+                <img
+                  src={`http://localhost:8000/uploads/rooms/room_${selectedRoom.id}.jpg`}
+                  alt={selectedRoom.nama_kamar}
+                  onError={(e) => {
+                    e.target.src = 'https://placehold.co/700x450?text=Foto+Kamar';
+                  }}
+                />
+
+                <div className="penghuni-detail-info">
+                  <span className="penghuni-room-status">Tersedia</span>
+
+                  <h2>{selectedRoom.nama_kamar}</h2>
+
+                  <p>Nomor Kamar: {selectedRoom.nomor_kamar}</p>
+
+                  <h3>
+                    Rp {Number(selectedRoom.harga_sewa).toLocaleString('id-ID')}
+                    <small> / bulan</small>
+                  </h3>
+
+                  <h4>Fasilitas Kamar</h4>
+                  <p>{selectedRoom.fasilitas}</p>
+
+                  <div className="penghuni-contact-info">
+                    <h4>Tertarik dengan kamar ini?</h4>
+                    <p>
+                      Hubungi admin KostMate untuk informasi lebih lanjut
+                      dan proses penyewaan kamar.
+                    </p>
+
+                    <a
+                      href="https://wa.me/6281234567890"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Hubungi Admin via WhatsApp
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
 
           {error && <p className="penghuni-error">{error}</p>}
 
