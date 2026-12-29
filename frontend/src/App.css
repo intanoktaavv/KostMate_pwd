@@ -6,7 +6,7 @@
 
 body {
   font-family: 'Segoe UI', Arial, sans-serif;
-  background: #ffffff;
+  background: #F6F7F1;
   color: #263b3a;
 }
 
@@ -25,7 +25,7 @@ body {
 .visual-section {
   width: 53%;
   min-height: 100vh;
-  background: #edf3f1;
+  background: #F6F7F1;
   padding: 38px 7%;
   display: flex;
   flex-direction: column;
@@ -39,13 +39,13 @@ body {
   gap: 11px;
   font-size: 23px;
   font-weight: 700;
-  color: #244b48;
+  color: #8F96A0;
 }
 
 .brand-logo {
   width: 40px;
   height: 40px;
-  background: #427f76;
+  background: #8F96A0;
   color: white;
   border-radius: 11px;
   display: flex;
@@ -63,7 +63,7 @@ body {
 
 .eyebrow,
 .welcome-badge {
-  color: #568c82;
+  color: #A09F8C;
   font-size: 11px;
   letter-spacing: 2px;
   font-weight: 700;
@@ -72,7 +72,7 @@ body {
 .visual-heading h1 {
   font-size: clamp(32px, 4vw, 46px);
   line-height: 1.2;
-  color: #254c48;
+  color: #8F96A0;
   margin: 17px 0;
   max-width: 480px;
 }
@@ -80,7 +80,7 @@ body {
 .visual-heading p {
   font-size: 14px;
   line-height: 1.8;
-  color: #758b86;
+  color: #A09F8C;
   max-width: 410px;
 }
 
@@ -91,7 +91,7 @@ body {
   border-radius: 17px;
   padding: 20px;
   margin-top: 35px;
-  box-shadow: 0 12px 35px rgba(44, 83, 76, 0.08);
+  box-shadow: 0 12px 35px rgba(143, 150, 160, 0.08);
 }
 
 .preview-header,
@@ -102,20 +102,20 @@ body {
 }
 
 .preview-label {
-  color: #9aaba6;
+  color: #A09F8C;
   font-size: 9px;
   letter-spacing: 1.5px;
 }
 
 .preview-header h3 {
   font-size: 17px;
-  color: #294b46;
+  color: #8F96A0;
   margin-top: 5px;
 }
 
 .status-badge {
-  background: #e7f3ee;
-  color: #47866e;
+  background: #D4D0BC;
+  color: #6F6E60;
   padding: 7px 12px;
   border-radius: 20px;
   font-size: 11px;
@@ -126,13 +126,13 @@ body {
   border-radius: 11px;
   overflow: hidden;
   margin: 17px 0;
-  background: #d9e7df;
+  background: #D3D8E1;
 }
 
 .room-illustration {
   width: 100%;
   height: 100%;
-  background: linear-gradient(120deg, #c5d8cf, #e7ece4);
+  background: linear-gradient(120deg, #D4D0BC, #F6F7F1);
   display: flex;
   align-items: end;
   justify-content: center;
@@ -142,7 +142,7 @@ body {
   width: 85%;
   height: 85%;
   position: relative;
-  background: #f4f0e7;
+  background: #F6F7F1;
   border-radius: 8px 8px 0 0;
 }
 
@@ -150,7 +150,7 @@ body {
   position: absolute;
   width: 75px;
   height: 65px;
-  background: #9bbdb4;
+  background: #D3D8E1;
   border: 6px solid white;
   top: 17px;
   left: 20px;
@@ -160,7 +160,7 @@ body {
   position: absolute;
   width: 175px;
   height: 48px;
-  background: #b8a997;
+  background: #A09F8C;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
@@ -170,7 +170,7 @@ body {
 .bed-pillow {
   width: 45px;
   height: 17px;
-  background: #f7f4ed;
+  background: #F6F7F1;
   border-radius: 6px;
   margin: 5px 0 0 12px;
 }
@@ -179,7 +179,7 @@ body {
   position: absolute;
   width: 35px;
   height: 30px;
-  background: #8eaa9e;
+  background: #8F96A0;
   right: 18px;
   bottom: 0;
 }
@@ -189,19 +189,19 @@ body {
 }
 
 .property-info h3 {
-  color: #34534d;
+  color: #8F96A0;
   font-size: 14px;
 }
 
 .property-info p {
-  color: #9aaba6;
+  color: #A09F8C;
   font-size: 11px;
   margin-top: 5px;
 }
 
 .property-icon {
-  background: #edf5f1;
-  color: #568c82;
+  background: #D3D8E1;
+  color: #8F96A0;
   width: 35px;
   height: 35px;
   border-radius: 9px;
@@ -214,7 +214,7 @@ body {
 .preview-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid #edf0ee;
+  border-top: 1px solid #D3D8E1;
   padding-top: 17px;
 }
 
@@ -225,17 +225,17 @@ body {
 }
 
 .preview-stats span {
-  color: #9aa9a4;
+  color: #A09F8C;
   font-size: 10px;
 }
 
 .preview-stats strong {
-  color: #345d54;
+  color: #8F96A0;
   font-size: 20px;
 }
 
 .visual-footer {
-  color: #829891;
+  color: #A09F8C;
   font-size: 12px;
 }
 
@@ -267,13 +267,13 @@ body {
 }
 
 .form-heading h2 {
-  color: #294b46;
+  color: #8F96A0;
   font-size: 31px;
   margin: 14px 0 10px;
 }
 
 .form-heading p {
-  color: #8b9a96;
+  color: #A09F8C;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -284,7 +284,7 @@ body {
 
 .input-group label {
   display: block;
-  color: #425c56;
+  color: #626B76;
   font-size: 13px;
   font-weight: 600;
   margin-bottom: 10px;
@@ -293,22 +293,22 @@ body {
 .input-group input {
   width: 100%;
   padding: 15px;
-  border: 1px solid #e1e9e5;
+  border: 1px solid #D4D0BC;
   border-radius: 9px;
   outline: none;
   font-size: 13px;
-  background: #fbfcfb;
-  color: #34534d;
+  background: #F6F7F1;
+  color: #626B76;
   transition: 0.2s;
 }
 
 .input-group input:focus {
-  border-color: #6b9e91;
+  border-color: #A09F8C;
   background: white;
 }
 
 .input-group input::placeholder {
-  color: #b0bdb8;
+  color: #A09F8C;
 }
 
 .password-wrapper {
@@ -326,7 +326,7 @@ body {
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: #568c82;
+  color: #A09F8C;
   font-size: 11px;
   cursor: pointer;
 }
@@ -343,23 +343,23 @@ body {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #84938e;
+  color: #A09F8C;
   cursor: pointer;
 }
 
 .remember-me input {
-  accent-color: #568c82;
+  accent-color: #A09F8C;
 }
 
 .form-options a {
-  color: #568c82;
+  color: #A09F8C;
   text-decoration: none;
 }
 
 .login-button {
   width: 100%;
   padding: 15px;
-  background: #568c82;
+  background: #A09F8C;
   border: none;
   border-radius: 9px;
   color: white;
@@ -370,7 +370,7 @@ body {
 }
 
 .login-button:hover {
-  background: #416f67;
+  background: #8F96A0;
 }
 
 .login-button span {
@@ -386,7 +386,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #b0bcb7;
+  color: #A09F8C;
   font-size: 9px;
   letter-spacing: 1.5px;
 }
@@ -396,11 +396,11 @@ body {
   content: '';
   height: 1px;
   flex: 1;
-  background: #edf0ee;
+  background: #D3D8E1;
 }
 
 .form-bottom p {
-  color: #a0ada8;
+  color: #A09F8C;
   font-size: 11px;
   margin-top: 23px;
 }
@@ -408,7 +408,7 @@ body {
 .copyright {
   position: absolute;
   bottom: 20px;
-  color: #b0bcb7;
+  color: #A09F8C;
   font-size: 10px;
 }
 

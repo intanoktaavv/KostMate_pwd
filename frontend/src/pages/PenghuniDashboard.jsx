@@ -5,19 +5,53 @@ function PenghuniDashboard() {
   const [pengaduan, setPengaduan] = useState("");
 const [pesanPengaduan, setPesanPengaduan] = useState("");
 
-const handleSubmitPengaduan = (e) => {
-  e.preventDefault();
-  if (!pengaduan.trim()) return;
+const handleSubmitPengaduan = async (e) => {
+    e.preventDefault();
 
-  // Menampilkan notifikasi sementara
-  setPesanPengaduan("Pengaduan berhasil dikirim!");
-  setPengaduan("");
+    if (!pengaduan.trim()) return;
 
-  // Menghilangkan pesan setelah 3 detik
-  setTimeout(() => {
-    setPesanPengaduan("");
-  }, 3000);
-};
+    if (!token) {
+      alert('Silakan login kembali sebagai penghuni.');
+      return;
+    }
+
+    if (rentals.length === 0) {
+      alert('Anda belum memiliki data penyewaan.');
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:8000/api/complaints', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          rental_id: rentals[0].id,
+          judul_keluhan: 'Pengaduan Penghuni',
+          deskripsi: pengaduan,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Gagal mengirim pengaduan');
+      }
+
+      setPesanPengaduan('Pengaduan berhasil dikirim!');
+      setPengaduan('');
+
+      setTimeout(() => {
+        setPesanPengaduan('');
+      }, 3000);
+
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
   const user = JSON.parse(localStorage.getItem('user'));
   const token = localStorage.getItem('token');
 

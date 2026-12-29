@@ -5,6 +5,7 @@ function AdminDashboard() {
   const [rooms, setRooms] = useState([])
   const [rentals, setRentals] = useState([])
   const [payments, setPayments] = useState([])
+  const [complaints, setComplaints] = useState([])
   const [showPaymentForm, setShowPaymentForm] = useState(false)
   const [editingPayment, setEditingPayment] = useState(null)
   const [penghuni, setPenghuni] = useState([])
@@ -27,25 +28,28 @@ function AdminDashboard() {
         }
 
         const [
-          roomResponse,
-          rentalResponse,
-          paymentResponse,
-          penghuniResponse,
-          kamarTersediaResponse,
-        ] = await Promise.all([
-          fetch('http://localhost:8000/api/rooms', { headers }),
-          fetch('http://localhost:8000/api/rentals', { headers }),
-          fetch('http://localhost:8000/api/payments', { headers }),
-          fetch('http://localhost:8000/api/penghuni', { headers }),
-          fetch('http://localhost:8000/api/kamar-tersedia', { headers }),
-        ])
+        roomResponse,
+        rentalResponse,
+        paymentResponse,
+        penghuniResponse,
+        kamarTersediaResponse,
+        complaintResponse,
+      ] = await Promise.all([
+        fetch('http://localhost:8000/api/rooms', { headers }),
+        fetch('http://localhost:8000/api/rentals', { headers }),
+        fetch('http://localhost:8000/api/payments', { headers }),
+        fetch('http://localhost:8000/api/penghuni', { headers }),
+        fetch('http://localhost:8000/api/kamar-tersedia', { headers }),
+        fetch('http://localhost:8000/api/complaints', { headers }),
+      ])
 
         if (
           !roomResponse.ok ||
           !rentalResponse.ok ||
           !paymentResponse.ok ||
           !penghuniResponse.ok ||
-          !kamarTersediaResponse.ok
+          !kamarTersediaResponse.ok ||
+          !complaintResponse.ok
         ) {
           throw new Error('Gagal mengambil data dashboard')
         }
@@ -55,12 +59,14 @@ function AdminDashboard() {
         const paymentData = await paymentResponse.json()
         const penghuniData = await penghuniResponse.json()
         const kamarTersediaData = await kamarTersediaResponse.json()
+        const complaintData = await complaintResponse.json()
 
         setRooms(roomData.data || [])
         setRentals(rentalData.data || [])
         setPayments(paymentData.data || [])
         setPenghuni(penghuniData.data || [])
         setKamarTersedia(kamarTersediaData.data || [])
+        setComplaints(complaintData.data || [])
 
       } catch (err) {
         setError(err.message)
@@ -407,6 +413,39 @@ const handleDeletePayment = async (id) => {
     alert(err.message)
   }
 }
+  const handleUpdateComplaintStatus = async (complaint, newStatus) => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const response = await fetch(
+        `http://localhost:8000/api/complaints/${complaint.id}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            judul_keluhan: complaint.judul_keluhan,
+            deskripsi: complaint.deskripsi,
+            status: newStatus,
+          }),
+        }
+      )
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Gagal memperbarui status pengaduan')
+      }
+
+      alert('Status pengaduan berhasil diperbarui!')
+      window.location.reload()
+
+    } catch (err) {
+      alert(err.message)
+    }
+  }
 
   const handleLogout = () => {
     localStorage.removeItem('token')
@@ -1040,9 +1079,64 @@ const handleDeletePayment = async (id) => {
                 </tbody>
               </table>
             </div>
+          
+          </section>
+          <section id="complaints" className="data-section">
+            <div className="room-section-header">
+              <div className="section-heading">
+                <h2>Manajemen Pengaduan</h2>
+                <p>Daftar pengaduan yang disampaikan oleh penghuni</p>
+              </div>
+            </div>
+
+            <div className="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No.</th>
+                    <th>ID Penghuni</th>
+                    <th>ID Penyewaan</th>
+                    <th>Judul Pengaduan</th>
+                    <th>Deskripsi</th>
+                    <th>Status</th>
+                    <th>Tanggal Pengaduan</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {complaints.length > 0 ? (
+                    complaints.map((complaint, index) => (
+                      <tr key={complaint.id}>
+                        <td>{index + 1}</td>
+                        <td>{complaint.user_id}</td>
+                        <td>{complaint.rental_id}</td>
+                        <td>{complaint.judul_keluhan}</td>
+                        <td>{complaint.deskripsi}</td>
+                        <td>
+                          <select
+                            value={complaint.status}
+                            onChange={(e) =>
+                              handleUpdateComplaintStatus(complaint, e.target.value)
+                            }
+                          >
+                            <option value="baru">Baru</option>
+                            <option value="diproses">Diproses</option>
+                            <option value="selesai">Selesai</option>
+                          </select>
+                        </td>
+                        <td>{complaint.created_at}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="7">Belum ada pengaduan dari penghuni.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
 
           </section>
-
         </section>
       </main>
     </div>
