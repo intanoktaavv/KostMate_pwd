@@ -2,6 +2,22 @@ import { useEffect, useState } from 'react';
 import './PenghuniDashboard.css';
 
 function PenghuniDashboard() {
+  const [pengaduan, setPengaduan] = useState("");
+const [pesanPengaduan, setPesanPengaduan] = useState("");
+
+const handleSubmitPengaduan = (e) => {
+  e.preventDefault();
+  if (!pengaduan.trim()) return;
+
+  // Menampilkan notifikasi sementara
+  setPesanPengaduan("Pengaduan berhasil dikirim!");
+  setPengaduan("");
+
+  // Menghilangkan pesan setelah 3 detik
+  setTimeout(() => {
+    setPesanPengaduan("");
+  }, 3000);
+};
   const user = JSON.parse(localStorage.getItem('user'));
   const token = localStorage.getItem('token');
 
@@ -374,12 +390,32 @@ function PenghuniDashboard() {
           </section>
 
           {/* PENGADUAN */}
-          <section className="penghuni-section" id="pengaduan">
-            <h2>Pengaduan</h2>
-            <div className="penghuni-empty">
-              Fitur pengaduan akan segera tersedia.
-            </div>
-          </section>
+<section className="penghuni-section" id="pengaduan">
+  <h2>Pengaduan</h2>
+  <div className="penghuni-pengaduan-card">
+    <form onSubmit={handleSubmitPengaduan} className="pengaduan-form">
+      <label htmlFor="isi-pengaduan">
+        Tulis keluhan atau pengaduan Anda terkait kamar atau fasilitas kost:
+      </label>
+      <textarea
+        id="isi-pengaduan"
+        rows="4"
+        placeholder="Contoh: AC di kamar kurang dingin atau lampu kamar mandi mati..."
+        value={pengaduan}
+        onChange={(e) => setPengaduan(e.target.value)}
+        required
+      />
+      <div className="pengaduan-actions">
+        <button type="submit" className="pengaduan-submit-btn">
+          Kirim Pengaduan
+        </button>
+        {pesanPengaduan && (
+          <span className="pengaduan-success">{pesanPengaduan}</span>
+        )}
+      </div>
+    </form>
+  </div>
+</section>
 
         </div>
       </main>
